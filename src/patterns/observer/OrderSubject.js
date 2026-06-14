@@ -32,12 +32,12 @@ export class OrderSubject {
    * @param {Function} updateUiState - Función para actualizar el estado visual de la UI (inventario, analíticas)
    */
   notify(order, logCallback, updateUiState) {
-    logCallback(`📢 Notificando a los ${this.observers.length} observadores registrados...`);
+    logCallback(`[Subject] Notificando a los ${this.observers.length} observadores registrados...`);
     this.observers.forEach(observer => {
       try {
         observer.update(order, logCallback, updateUiState);
       } catch (error) {
-        logCallback(`❌ Error en el observador ${observer.constructor.name}: ${error.message}`);
+        logCallback(`[Error] Error en el observador ${observer.constructor.name}: ${error.message}`);
       }
     });
   }
