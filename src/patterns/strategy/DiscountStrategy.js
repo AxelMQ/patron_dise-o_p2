@@ -79,6 +79,6 @@ export class CouponDiscountStrategy extends DiscountStrategy {
   }
 
   getDescription() {
-    return `Cupón ${this.couponCode} (-$${this.discountValue} si compra >= $${this.minAmount})`;
+    return `Cupón ${this.couponCode} (-Bs. ${this.discountValue} si compra >= Bs. ${this.minAmount})`;
   }
 }
