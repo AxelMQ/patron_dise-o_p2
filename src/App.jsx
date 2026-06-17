@@ -1,19 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  NoDiscountStrategy,
-  SeasonalDiscountStrategy,
-  VIPDiscountStrategy,
-  CouponDiscountStrategy
-} from './patterns/strategy/DiscountStrategy';
+import { NoDiscountStrategy } from './patterns/strategy/NoDiscountStrategy';
+import { SeasonalDiscountStrategy } from './patterns/strategy/SeasonalDiscountStrategy';
+import { VIPDiscountStrategy } from './patterns/strategy/VIPDiscountStrategy';
+import { CouponDiscountStrategy } from './patterns/strategy/CouponDiscountStrategy';
+import { DiscountContext } from './patterns/strategy/DiscountContext';
 import { Publisher } from './patterns/observer/Publisher';
-import {
-  EmailService,
-  InventoryService,
-  AnalyticsService
-} from './patterns/observer/Observers';
+import { EmailService } from './patterns/observer/EmailService';
+import { InventoryService } from './patterns/observer/InventoryService';
+import { AnalyticsService } from './patterns/observer/AnalyticsService';
 import { dbService } from './services/db';
 
-// Componentes modulares
 import Header from './components/Header';
 import StatsDashboard from './components/StatsDashboard';
 import ProductList from './components/ProductList';
@@ -97,10 +93,9 @@ export default function App() {
     }
   };
 
-  const currentStrategy = getStrategy();
-
   const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
-  const finalTotal = currentStrategy.calculate(subtotal);
+  const discountContext = new DiscountContext(getStrategy());
+  const finalTotal = discountContext.calculate(subtotal);
   const discountAmount = subtotal - finalTotal;
 
   const addToCart = (product) => {
@@ -133,7 +128,7 @@ export default function App() {
     logMessage("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     logMessage("[App] INICIANDO PROCESAMIENTO DE COMPRA...");
     logMessage(`[App] Subtotal: Bs. ${subtotal.toFixed(2)}`);
-    logMessage(`[App] Aplicando Patrón Strategy: [${currentStrategy.getDescription()}]`);
+    logMessage(`[App] Aplicando Patrón Strategy: [${discountContext.getDescription()}]`);
     logMessage(`[App] Descuento calculado: -Bs. ${discountAmount.toFixed(2)}`);
     logMessage(`[App] Total final a pagar: Bs. ${finalTotal.toFixed(2)}`);
 
