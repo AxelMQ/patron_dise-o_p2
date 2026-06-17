@@ -5,7 +5,7 @@ import {
   VIPDiscountStrategy,
   CouponDiscountStrategy
 } from './patterns/strategy/DiscountStrategy';
-import { OrderSubject } from './patterns/observer/OrderSubject';
+import { Publisher } from './patterns/observer/Publisher';
 import {
   EmailService,
   InventoryService,
@@ -37,7 +37,7 @@ export default function App() {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const logsEndRef = useRef(null);
-  const orderSubjectRef = useRef(null);
+  const publisherRef = useRef(null);
 
   const logMessage = (msg) => {
     setLogs(prev => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
@@ -55,22 +55,22 @@ export default function App() {
         logMessage(`[Error] Error en conexión de Base de Datos: ${error.message}`);
       }
 
-      const subject = new OrderSubject();
+      const publisher = new Publisher();
       
       const emailObs = new EmailService();
       const invObs = new InventoryService();
       const analObs = new AnalyticsService();
 
-      subject.attach(emailObs);
-      subject.attach(invObs);
-      subject.attach(analObs);
+      publisher.subscribe(emailObs);
+      publisher.subscribe(invObs);
+      publisher.subscribe(analObs);
 
-      orderSubjectRef.current = subject;
+      publisherRef.current = publisher;
 
-      logMessage("[App] Patrón Observer: Sujeto (OrderSubject) inicializado.");
-      logMessage("[App] Patrón Observer: Observador (EmailService) registrado y escuchando.");
-      logMessage("[App] Patrón Observer: Observador (InventoryService) registrado y escuchando.");
-      logMessage("[App] Patrón Observer: Observador (AnalyticsService) registrado y escuchando.");
+      logMessage("[App] Patrón Observer: Publicador (Publisher) inicializado.");
+      logMessage("[App] Patrón Observer: Suscriptor (EmailService) registrado.");
+      logMessage("[App] Patrón Observer: Suscriptor (InventoryService) registrado.");
+      logMessage("[App] Patrón Observer: Suscriptor (AnalyticsService) registrado.");
       logMessage("[App] Listo para procesar pedidos usando el Patrón Strategy.");
     };
 
@@ -167,8 +167,8 @@ export default function App() {
     };
 
     setTimeout(() => {
-      if (orderSubjectRef.current) {
-        orderSubjectRef.current.notify(orderData, logMessage, updateUiState);
+      if (publisherRef.current) {
+        publisherRef.current.mainBusinessLogic(orderData, logMessage, updateUiState);
       }
       
       logMessage(`[App] ¡Pedido ${orderData.id} PROCESADO con éxito!`);
